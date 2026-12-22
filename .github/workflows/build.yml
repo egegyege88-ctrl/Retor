@@ -1,0 +1,37 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: files
+        run: |
+          mkdir -p src/main/java/me/deathkits src/main/resources
+          cp DeathKits.java src/main/java/me/deathkits/
+          cat > src/main/resources/plugin.yml <<'EOF'
+          name: DeathKits
+          version: '1.0'
+          main: me.deathkits.DeathKits
+          api-version: '1.16'
+          softdepend: [PlayerPoints]
+          commands:
+            kitmenu:
+              description: Kit menu
+          EOF
+          cat > src/main/resources/config.yml <<'EOF'
+          free-cooldown-minutes: 20
+          death-price: 7999
+          archer-price: 500
+          tank-price: 1500
+          ninja-price: 2500
+          EOF
+      - run: mvn -B package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DeathKits
+          path: target/*.jar
